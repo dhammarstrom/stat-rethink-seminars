@@ -1,0 +1,232 @@
+---
+title: "Chapter 11: God Spiked the Integers"
+format: html
+editor_options: 
+  chunk_output_type: console
+bibliography: resources/references.bib
+---
+
+
+## Model 11.4, priors as data variables and log-likelihood
+
+First, let's load the data and prepare the treatment variable. 
+
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+library(cmdstanr)
+library(tidyverse)
+library(rethinking)
+
+# Load data 
+data(chimpanzees); d <- chimpanzees
+
+d$treatment <- 1 + d$prosoc_left + 2 * d$condition
+
+```
+
+
+We may want to test different priors for a specific model. In most simple models, this can be done outside of Stan. Still, sometimes priors can interact in ways that are not easily specified outside the Stan program. In such cases, we could supply the components of priors we would like to adjust to the model as data. This way, we won't need to recompile the model every time we want to test a new prior. To test this idea, a modified version of model 11.4 is constructed as follows.  
+
+
+$$
+\begin{align}
+L_i &\sim \operatorname{Bernoulli}(p_i) \\
+\operatorname{logit}(p_i) &= \alpha_{\text{ACTOR}[i]} + \beta_{\text{TREATMENT}[i]} \\
+\alpha_j &\sim \operatorname{Normal}(0, \sigma_\text{A}) \\
+\alpha_k &\sim \operatorname{Normal}(0, \sigma_\text{B}) \\
+\end{align}
+$$
+
+Variable priors are defined as $\sigma_{\text{A}}$ and $\sigma_{\text{B}}$, we will supply values for these as data. 
+
+In the book, McElreath [@rethink2020, pp. 330] also includes the log-probability calculation needed for model comparisons using WAIC or PSIS. Adding observation-wise log-probability calculations in `ulam` is done by specifying `log_lik = TRUE`. In Stan, we need to set up this calculation in the generated quantities block.
+
+Stan provides functions to compute the log-likelihood of an observation given estimated parameters, using available likelihood functions. For the Bernoulli likelihood used in our Stan program, we can use the `bernoulli_logit_lpmf` function. This function allows us to skip the `inv_logit` call [^seehere] used in McElreath's program [@rethink2020, pp. 335].  
+
+
+[^seehere]: See the Stan manual for the [Bernoulli parameterization](https://mc-stan.org/docs/stan-users-guide/regression.html#logistic-probit-regression.section), and here for an [overview of probability functions](https://mc-stan.org/docs/functions-reference/conventions_for_probability_functions.html#suffix-marks-type-of-function).
+
+The full Stan program looks like this:
+
+```{r}
+#| echo: false
+m11_4_code <- paste(readLines('models/m11-4.stan'), collapse = "\n")
+```
+
+
+```{stan}
+#| eval: false
+#| output.var: "m11.4"
+#| code: !expr m11_4_code
+```
+
+Next we will sample from the model, first with the very wide prior and then changing to the more reasonable `normal(0, 1.5)` [@rethink2020, pp. 328].
+
+```{r}
+#| code-fold: true
+#| message: false
+#| warning: false
+#| label: fig-fig11.3
+#| fig-cap: "Comparing two priors for the &alpha; parameter."
+
+
+
+dl <- list(
+  a_sd = 10, 
+  b_sd = 10,
+  N = nrow(d), 
+  N_actor = length(unique(d$actor)), 
+  N_treat = length(unique(d$treatment)),
+  actor = d$actor, 
+  treatment = d$treatment,
+  pulled_left = d$pulled_left, 
+  prior_only = 1
+)
+
+
+# Compiling the model
+m11.4 <- cmdstan_model(stan_file = "models/m11-4.stan", 
+                      exe_file = "models/m11-4.exe")
+
+
+prior_1_m11.4 <- m11.4$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+
+dl$a_sd <- 1.5
+dl$b_sd <- 0.5
+
+prior_2_m11.4 <- m11.4$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+
+
+draws.p1 <- prior_1_m11.4$draws(format = "df")
+draws.p2 <- prior_2_m11.4$draws(format = "df")
+
+dr2 <- draws.p2 |> 
+    select(.iteration, alpha2 = 'a[1]') |> 
+    mutate(alpha2 = plogis(alpha2))
+
+
+draws.p1 |> 
+  select(.iteration, alpha = 'a[1]') |> 
+  mutate(alpha = plogis(alpha)) |> 
+  ggplot(aes(alpha)) + 
+  geom_density(adjust = 0.1) + 
+  geom_density(data = dr2, 
+               aes(alpha2), 
+               color = "blue", 
+               adjust = 0.1) + 
+  annotate("text", 
+           x = I(0.5), 
+           y = I(0.2), 
+           label = "a ~ normal(0, 1.5)", 
+           color = "blue") +
+   annotate("text", 
+           x = I(0.15), 
+           y = I(0.4), 
+           label = "a ~ normal(0, 10)", 
+           color = "black")
+
+
+
+```
+
+
+To compare models using the `log_lik` we can use the `loo` package. Let's fit model 11.5 first, and the compare to model 11.4 with the suggested priors.
+
+Model 11.5 uses a slightly different setup, we need another set of index variables.
+
+```{r}
+#| code-fold: true
+#| message: false
+#| warning: false
+
+
+dl$side <- d$prosoc_left + 1
+dl$cond <- d$condition + 1
+
+dl$prior_only <- 0
+
+# Adding n levels on side and cond
+dl$N_cond <- length(unique(dl$cond))
+dl$N_side <- length(unique(dl$side))
+
+
+# Set the priors
+dl$a_sd <- 1.5
+dl$b_sd <- 0.5
+
+
+m11.5 <- cmdstan_model(stan_file = "models/m11-5.stan", 
+                      exe_file = "models/m11-5.exe")
+
+
+fit11.4 <- m11.4$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+fit11.5 <- m11.5$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+```
+
+
+```{r}
+#| message: false
+#| warning: false
+
+
+library(loo)
+
+
+llm11.4 <- fit11.4$draws("log_lik", format = "matrix")
+llm11.5 <- fit11.5$draws("log_lik", format = "matrix")
+
+waic(llm11.4)
+waic(llm11.5)
+
+loo::loo_compare(waic(llm11.4), waic(llm11.5))
+
+
+
+```
+
+
+
+## References
+
+
+
+
+
+
+
+

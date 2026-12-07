@@ -1,0 +1,240 @@
+---
+title: "Models with memory"
+format: html
+editor_options: 
+  chunk_output_type: console
+---
+
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+
+library(rethinking)
+library(cmdstanr)
+library(tidyverse)
+library(loo)
+
+```
+
+
+```{r}
+
+data("reedfrogs"); d <- reedfrogs
+
+dl <- list(
+  N = nrow(d),
+  N_tanks = length(1:nrow(d)),
+  tank = 1:nrow(d),
+  S = d$surv,
+  n = d$density
+  
+)
+
+
+
+```
+
+
+
+```{r}
+#| echo: false
+m13_1_code <- paste(readLines('models/m13-1.stan'), collapse = "\n")
+```
+
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+S_i &\sim \operatorname{Binomial}(n_i, p_i) \\
+\operatorname{logit}(p_i) &= \alpha_{\text{tank}[i]}  \\ 
+\alpha_j &\sim \operatorname{Normal}(0, 1.5) \quad \text{for } j = 1..48  \\
+\end{align}
+$$
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m13.1"
+#| code: !expr m13_1_code
+```
+
+
+:::
+
+:::
+
+
+```{r}
+#| eval: true
+
+# Compiling the model
+m13.1 <- cmdstan_model(stan_file = "models/m13-1.stan", 
+                      exe_file = "models/m13-1.exe")
+
+```
+
+```{r}
+
+
+fit13.1 <- m13.1$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 4,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+```
+
+
+A model with "adaptive regularization" - partially pooled varying intercepts per tank.
+
+
+```{r}
+#| echo: false
+m13_2_code <- paste(readLines('models/m13-2.stan'), collapse = "\n")
+```
+
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+S_i &\sim \operatorname{Binomial}(n_i, p_i) \\
+\operatorname{logit}(p_i) &= \alpha_{\text{tank}[i]}  \\ 
+\alpha_j &\sim \operatorname{Normal}(\bar{a}, \sigma) \quad \text{for } j = 1..48  \\
+\bar{\alpha} &\sim \operatorname{Normal}(0, 1.5) \\
+\sigma &\sim \operatorname{Exponential}(1) \\
+\end{align}
+$$
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m13.2"
+#| code: !expr m13_2_code
+```
+
+
+:::
+
+:::
+
+
+```{r}
+#| eval: true
+
+# Compiling the model
+m13.2 <- cmdstan_model(stan_file = "models/m13-2.stan", 
+                      exe_file = "models/m13-2.exe")
+
+```
+
+```{r}
+
+
+fit13.2 <- m13.2$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 4,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+```
+
+
+```{r}
+
+m13.1_ll <- fit13.1$draws("log_lik", format = "matrix")
+
+m13.2_ll <- fit13.2$draws("log_lik", format = "matrix")
+
+
+comp <-loo::loo_compare(waic(m13.1_ll), waic(m13.2_ll))
+
+print(comp, simplify = FALSE)
+
+
+
+
+
+```
+
+
+
+```{r}
+
+draws_m13.1 <- fit13.1$draws(format = "df") 
+draws_m13.2 <- fit13.2$draws(format = "df") 
+
+
+
+bind_rows(  
+  draws_m13.1 |>
+    filter(.chain == 1) |> 
+    pivot_longer(cols = starts_with("a")) |>
+    select(.iteration, name, value) |> 
+    mutate(tank = gsub("a\\[", "", name), 
+           tank = gsub("\\]", "", tank), 
+           tank = as.integer(tank)) |> 
+    
+    summarise(.by = tank, 
+              m = mean(plogis(value)), 
+              lwr = quantile(plogis(value), 0.05), 
+              upr = quantile(plogis(value), 0.95)) |> 
+    mutate(model = "m13.1"), 
+  
+  
+  draws_m13.2 |>
+    filter(.chain == 1) |> 
+    pivot_longer(cols = starts_with("a")) |>
+    select(.iteration, name, value) |> 
+    mutate(tank = gsub("a\\[", "", name), 
+           tank = gsub("\\]", "", tank), 
+           tank = as.integer(tank)) |> 
+    
+    summarise(.by = tank, 
+              m = mean(plogis(value)), 
+              lwr = quantile(plogis(value), 0.05), 
+              upr = quantile(plogis(value), 0.95)) |> 
+    mutate(model = "m13.2")
+) |> 
+  
+  ggplot(aes(tank, m, color = model)) + 
+  geom_pointrange(aes(ymin = lwr, 
+                      ymax = upr), 
+                  position = position_dodge(width = 0.5))
+  
+    
+
+
+
+
+
+
+```
+
+
+
+
+
+

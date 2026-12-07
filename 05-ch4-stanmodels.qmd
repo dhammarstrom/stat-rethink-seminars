@@ -1,25 +1,35 @@
 ---
-title: "Stan Models: Chapter 4"
-editor_options: 
-  chunk_output_type: console
+title: "Chapter 4: Geocentric models"
+reference-location: margin
+citation-location: margin
 ---
 
 
-## Packages
+## Stan
+
+Stan is a probabilistic programming language that implements Hamiltonian Monte Carlo (HMC) sampling to approximate the joint probability distribution given a model and data [@carpenter2017]. Stan serves as the back end for HMC inference in the [`rethinking`](https://github.com/rmcelreath/rethinking), [`rstanarm`](https://mc-stan.org/rstanarm/reference/rstanarm-package.html), and [`brms`](https://paulbuerkner.com/brms/) R packages. Using Stan as a back end has the advantage of keeping all coding in a familiar environment. However, knowing how to build models directly in Stan provides greater control [@rethink2020, pp. 286-]. The purpose of these chapters is to become more familiar with Stan by fitting models from Statistical Rethinking directly in Stan.
+
+I will use [`cmdstanr`](https://mc-stan.org/cmdstanr/) as the R interface to Stan. This package allows us to define settings for the HMC sampler (or Stan's optimization algorithm [@carpenter2017]) and retrieve HMC samples for use in R, post-sampling.
+
+For reference, the [Stan User's guide](https://mc-stan.org/docs/stan-users-guide/) and the [Stan Reference Manual](https://mc-stan.org/docs/reference-manual/) will be used when appropriate.
+
+
 
 ```{r}
 #| echo: true
 #| message: false
 #| warning: false
 
-
+# Loading packages
 library(cmdstanr)
 library(rethinking)
+
 ```
 
 ## Model 4.1
 
-The data used in `m4.1` comes from `Howell1`:
+
+The data used in `m4.1` comes from `Howell1` after filtering for ages >= 18. 
 
 ```{r}
 
@@ -27,18 +37,1296 @@ data("Howell1")
 
 d <- Howell1[ Howell1$age >= 18 , ]
 
-head(d)
+str(d)
+```
 
+
+The model is defined as:
+
+
+
+```{r}
+#| echo: false
+m4_1_code <- paste(readLines('models/m4-1.stan'), collapse = "\n")
+```
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+h_i &\sim \operatorname{Normal}(\mu, \sigma) \\
+\mu &\sim \text{Normal}(178, 20) \\
+\sigma &\sim \operatorname{Uniform}(0, 50)
+\end{align}
+$$
+
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.1"
+#| code: !expr m4_1_code
+```
+
+
+:::
+
+:::
+
+
+> The symbol h refers to the list of heights, and the subscript i means each individual element of this list. It is conventional to use i because it stands for index. The index i takes on row numbers, and so in this example can take any value from 1 to 352 (the number of heights in d2$height). As such, the model above is saying that all the golem knows about each height measurement is defined by the same normal distribution, with mean μ and standard deviation σ. [@rethink2020, pp. 81].
+
+The mathematical model definition contain the likelihood and priors for parameters &mu; and &sigma;. To translate this model to Stan code we need three program blocks defined by their name and curly brackets (e.g., `data { ...}`)[^blocks].
+
+In this model, the first block, `data` declares the data where `N` is the number of observation and `h` is a vector of heights with length `N`. The [Reference Manual (Statistical Variable Taxonomy)](https://mc-stan.org/docs/reference-manual/blocks.html#statistical-variable-taxonomy) indicates a difference between modeled and unmodeled data. According to [@gelman_hill2007, pp. 367], modeled data are "data objects that are assigned probability distributions" while unmodeled data are not assigned distributions. In `m4.1` we use the unmodeled data, `N`, to declare the size of the modeled data.
+The `parameters` block defines the parameters of interest, both &mu; (mu) and &sigma; (sigma) are real numbers but a bound is placed on sigma corresponding to the uniform prior.
+The `model` block contains probability statements for the priors and the likelihood.        
+
+
+[^blocks]: Stan has seven named programming blocks, all of which are optional but if they are part of a Stan program they must be specified in a specific order. The blocks are, in order, `functions`, `data`, `transformed data`, `parameters`, `transformed parameters`, `model`, and `generated quantities`. See [Stan’s program blocks](https://mc-stan.org/docs/reference-manual/blocks.html#overview-of-stans-program-blocks) in the Reference manual.   
+
+
+
+To compile the model we need to tell `cmdstanr` where the program file is located. I've collected all models in a sub folder in my project called `models`. A compiled model will be stored as an `exe` file in the same folder, if an up to date executable is present in the folder, the model will not be recompiled. 
+
+```{r}
+#| eval: true
+
+# Compiling the model
+m4.1 <- cmdstan_model(stan_file = "models/m4-1.stan", 
+                      exe_file = "models/m4-1.exe")
+
+```
+
+Next, we need to prepare the data. Stan accepts a named list of variables. I'll use `dl` (for data list) as a standard here. The data in this case is `N`, the number of observations, and `h` which are observed heights.
+
+```{r}
+dl <- list(N = length(d$height), 
+           h = d$height)
+```
+
+To run the model we need to use `cmdstanr` again, this time with a command telling it to sample from the posterior. The model object is an R6 object[^R6]. We can access slots in the object using the `$` operator. Slots can be functions (methods)[^cmdstanrfunc], like `sample()` which will perform HMC sampling, or `check_syntax()`, which will check the syntax in the Stan program. 
+
+[^R6]: See [here](https://r6.r-lib.org/index.html) for details.
+
+[^cmdstanrfunc]: See the [`cmdstanr` documentation](https://mc-stan.org/cmdstanr/reference/index.html) for methods and their arguments.
+
+```{r}
+m4.1$check_syntax()
+```
+
+We will run the sampler to get the posterior. We are saving the output from the sampler in `fit4.1`.  
+
+```{r}
+
+fit4.1 <- m4.1$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+```
+
+
+The object `fit4.1` is another R6 object with several methods[^cmdstanmcmc]. We can retreive the posterior draws from the model fit using the `draws()` method. We may want to extract the draws to summarize the posterior or perform predictions. Extracting the draws to a data frame makes it easy to work with the parameter values, however, other alternatives are possible. A list is recommended when models have a large number of parameters (see [here](https://mc-stan.org/cmdstanr/reference/fit-method-draws.html)).  
+
+[^cmdstanmcmc]: See the [here](https://mc-stan.org/cmdstanr/reference/CmdStanMCMC.html) for the CmdStanMCMC object documentation.
+
+```{r}
+
+draws <- fit4.1$draws(format = "df")
+
+```
+
+The `draws` object created above can be used to create a figure similar to Figure 4.4  in [@rethink2020, pp. 86] (see @fig-figure4.4), together with marginal posteriors for the parameters in the model. I will use the [`tidyverse`](https://tidyverse.org/) to wrangle and plot data in further examples.
+
+```{r}
+#| label: fig-figure4.4
+#| fig-height: 6
+#| fig-width: 4
+#| fig-cap: "Draws from the posterior using m4.1"
+#| message: false
+#| warning: false
+
+
+library(tidyverse)
+library(patchwork)
+
+p1 <- draws |> 
+  ggplot(aes(mu, sigma)) + 
+  geom_point(alpha = 0.2,
+             size = 3,
+             color = "steelblue") +
+  theme_classic()
+
+p2 <- as_tibble(draws) |> 
+   pivot_longer(cols = c(mu, sigma)) |> 
+   ggplot(aes(value)) +
+  geom_density() +
+  facet_wrap(~ name, 
+             scales = "free") + 
+  theme_classic()
+  
+  
+p1 / p2
+  
+```
+
+
+Summaries of the of the posterior are easily created from the draws data frame. To recreate `quap` output from [@rethink2020, pp. 88].
+
+```{r}
+
+ as_tibble(draws) |> 
+   pivot_longer(cols = c(mu, sigma)) |> 
+  summarise(.by = name, 
+            m = mean(value), 
+            s = sd(value),
+            lwr = quantile(value, 0.055), 
+            upr = quantile(value, 0.945))
+
+```
+
+
+The `precis` command also work on a fitted object.
+
+```{r}
+
+precis(fit4.1)
+
+```
+
+
+## Model 4.2
+
+In `m4.2`, the prior for &mu; is update to $\mu \sim \operatorname{Normal}(178, 0.1)$, placing all of the information on the average of the prior. 
+
+
+```{r}
+#| echo: false
+m4_2_code <- paste(readLines('models/m4-2.stan'), collapse = "\n")
+```
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.2"
+#| code: !expr m4_2_code
+```
+
+
+
+```{r}
+
+# Compiling the model
+m4.2 <- cmdstan_model(stan_file = "models/m4-2.stan", 
+                      exe_file = "models/m4-2.exe")
+
+
+fit4.2 <- m4.2$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+```
+
+The model runs and results in a posterior that is heavily influenced by the prior on &mu;, for both parameters.
+
+```{r}
+
+precis(fit4.2)
+
+```
+
+
+## Model 4.3 - Linear prediction
+
+
+
+
+
+```{r}
+#| echo: false
+m4_3_code <- paste(readLines('models/m4-3.stan'), collapse = "\n")
+```
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+h_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu_i &= \alpha + \beta(x_i - \bar{x}) \\
+\alpha &\sim \text{Normal}(178, 20) \\
+\beta &\sim \text{Log-Normal}(0,1) \\
+\sigma &\sim \operatorname{Uniform}(0, 50)
+\end{align}
+$$
+
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.3"
+#| code: !expr m4_3_code
+```
+
+
+:::
+
+:::
+
+
+
+
+To reflect the model definition, the code for Model 4.3 incorporates a transformed parameter, &mu;. This parameter is created from linear combination of two parameters &alpha; and &beta;, and the predictor variable. Together they define deterministic formula for the mean in the normal distribution.
+
+To run the model we need to add the weight data and an constant (xbar, $\bar{x}$), the average weight. Centering the predictor variable makes it possible to keep the prior from Model 4.1 for the intercept (&alpha;). 
+
+In the code below I'm preparing the data, compile the model and then fit it to data.  
+
+```{r}
+
+dl <- list(N = length(d$height), 
+           h = d$height, 
+           w = d$weight, 
+           xbar = mean(d$weight))
+
+
+
+# Compiling the model
+m4.3 <- cmdstan_model(stan_file = "models/m4-3.stan", 
+                      exe_file = "models/m4-3.exe")
+
+
+fit4.3 <- m4.3$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+precis(fit4.3)
+
+```
+
+### Plotting the posterior together with data
+
+We can create a plot of the model implications using the parameters and a set of predictor values. In the code below I'm using weights from 20 to 70 to create a sequence of predictor values used by the model (`w - xbar`). Using `expand_grid()` makes it possible to do predictions over the whole range of the predictor variable (for each step in the constructed sequence). The data frame is summarized using the liner predictor formula (`a + b * x`, where `x = w - xbar`).
+
+```{r}
+#| fig-cap: "Height as a function of weight with 89% compatibility intervals, togteher with the data."
+#| label: fig-figure4.9
+
+draws <- fit4.3$draws(format = "df")
+
+draws |> 
+  select(a:sigma, .chain:.draw) |> 
+  expand_grid(
+    data.frame(w = seq(from = 25, to = 70, by = 1))) |> 
+  mutate(x = w - dl$xbar) |> 
+  
+  summarise(.by = c(x, w), 
+            mu = mean(a + b * x), 
+            lwr = quantile( a + b * x, 0.045), 
+            upr = quantile( a + b * x, 0.954)) |> 
+      
+  ggplot(aes(w, mu)) +
+  
+  geom_point(data = d, 
+             aes(weight, height), 
+             color = "steelblue",
+             shape = 21,
+             size = 3) +
+  
+  geom_line() + 
+  geom_ribbon(aes(ymin = lwr, 
+                  ymax = upr), 
+              alpha = 0.2) + 
+  theme_classic()
+
+
+
+
+```
+
+
+### Extending the model to incorporate prior predictions
+
+Model 4.3 is a fairly simple model, we can create a prior predictive check using a couple of lines in R (see [@rethink2020, pp. 95]). However, the model let's construct a simple prior predictive check using Stan. We can do this by adding a `prior_only` flag together with an if-statement. We add the flag as data, if we want to sample only from the prior the flag is set to 1 and the likelihood is ignored.  
+
+```{r}
+#| echo: false
+m4_3b_code <- paste(readLines('models/m4-3b.stan'), collapse = "\n")
+```
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+h_i &\sim \operatorname{Normal}(\mu, \sigma) \\
+\mu &=  \alpha + \beta(x_i - \bar{x}) \\
+\alpha &\sim \text{Normal}(178, 20) \\
+\beta &\sim \text{Log-Normal}(0,1) \\
+\sigma &\sim \operatorname{Uniform}(0, 50)
+\end{align}
+$$
+
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.3"
+#| code: !expr m4_3_code
+```
+
+
+:::
+
+:::
+
+The below figure creates a prior predictive check similar to the one in Figure 4.5 [@rethink2020, pp. 95] @fig-figure4.5. We can use the same model to sample from the full posterior after setting the prior only flag to 0.
+
+
+```{r}
+#| fig-cap: "Prior predictive simulations using a Stan model that allows sampling from the prior only. "
+#| label: fig-figure4.5
+
+
+dl <- list(N = length(d$height), 
+           h = d$height, 
+           w = d$weight, 
+           xbar = mean(d$weight), 
+           prior_only = 1)
+
+
+
+# Compiling the model
+m4.3b <- cmdstan_model(stan_file = "models/m4-3b.stan", 
+                      exe_file = "models/m4-3b.exe")
+
+
+fit4.3b_prior <- m4.3b$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+
+draws <- fit4.3b_prior$draws(format = "df")
+
+draws |> 
+  slice_sample(n = 100) |> 
+  select(a:b, .draw, .chain, .iteration) |> 
+
+  expand_grid(data.frame(w = seq(from = 30, to = 70, by = 1))) |> 
+  
+  mutate(x = w - dl$xbar, 
+         mu = a + b * x) |> 
+  
+  ggplot(aes(w, mu, group = .draw)) + 
+  
+  geom_line(alpha = 0.5) +
+  
+
+  coord_cartesian(xlim = c(30, 70), 
+                  ylim = c(-100, 400)) + 
+  
+  geom_hline(yintercept = c(0, 272)) + 
+  annotate("text", 
+           x = c(30, 30), 
+           y = c(-10, 282), 
+           label = c("Embryo", 
+                     "World's tallest person (272 cm)"), 
+           hjust = 0) +
+  
+  theme_classic()
+  
+```
+
+
+### Prediction intervals from generated quantities
+
+To build a prediction interval, similar to the one displayed in Figure 4.10 [@rethink2020, pp. 109], we can add a generated quantities block with a parameter `y_pred` that stores potential observations given the parameter values for &alpha; and &beta;.    
+
+The formal model is the same as before, with the addition of a a new line indication predictions from the model. The predicted observations can also be used to generate posterior predictive checks (more on that in later chapters).
+
+```{r}
+#| echo: false
+m4_3b_code <- paste(readLines('models/m4-3b.stan'), collapse = "\n")
+```
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+h_i &\sim \operatorname{Normal}(\mu, \sigma) \\
+\mu &=  \alpha + \beta(x_i - \bar{x}) \\
+\alpha &\sim \text{Normal}(178, 20) \\
+\beta &\sim \text{Log-Normal}(0,1) \\
+\sigma &\sim \operatorname{Uniform}(0, 50) \\
+y^{\text{rep}}_i &\sim \text{Normal}(\mu_i, \sigma)
+\end{align}
+$$
+
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.3"
+#| code: !expr m4_3_code
+```
+
+
+:::
+
+:::
+
+
+
+
+```{r}
+#| fig-cap: "89% prediction and compatibility intervals for model 4.3 together with the data."
+#| label: fig-figure4.10
+#| code-fold: true
+
+
+w_new <- seq(from = min(dl$w), to = max(dl$w), length.out = dl$N)
+w_new <- dl$w
+
+dl <- list(N = length(d$height), 
+           h = d$height, 
+           w = d$weight, 
+           xbar = mean(d$weight), 
+           N_new = length(w_new), 
+           w_new = w_new)
+
+
+
+# Compiling the model
+m4.3c <- cmdstan_model(stan_file = "models/m4-3c.stan", 
+                      exe_file = "models/m4-3c.exe")
+
+
+fit4.3c <- m4.3c$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 4000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+
+draws <- fit4.3c$draws(format = "df")
+
+
+# Extract the prediction interval
+pred_int <- draws |> 
+  select(starts_with("y_pred")) |> 
+  pivot_longer(cols = everything()) |> 
+  mutate(name = as.numeric(gsub(".*?([0-9]+).*", "\\1", name))   ) |> 
+  inner_join(
+    data.frame(name = 1:dl$N_new, 
+               w = dl$w_new)
+    ) |> 
+  summarise(.by = c(w, name), 
+            mu = mean(value),
+            lwr = quantile(value, 0.045), 
+            upr = quantile(value, 0.955))
+
+
+
+
+draws |> 
+  select(a:sigma, .chain:.draw) |> 
+  expand_grid(
+    data.frame(w = seq(from = min(dl$w), to = max(dl$w), by = 1))) |> 
+  mutate(x = w - dl$xbar) |> 
+  
+  summarise(.by = c(x, w), 
+            mu = mean(a + b * x), 
+            lwr = quantile( a + b * x, 0.045), 
+            upr = quantile( a + b * x, 0.954)) |> 
+      
+  ggplot(aes(w, mu)) +
+  
+  geom_point(data = d, 
+             aes(weight, height), 
+             color = "steelblue",
+             shape = 21,
+             size = 3) +
+  
+  geom_line() + 
+  geom_ribbon(aes(ymin = lwr, 
+                  ymax = upr), 
+              alpha = 0.2) + 
+  
+    geom_ribbon(data = pred_int, 
+                aes(ymin = lwr, 
+                  ymax = upr), 
+              alpha = 0.2) +
+  
+  
+  theme_classic()
+
+  
+
+
+  
+```
+
+
+
+```{r}
+#| label: fig-postpred
+#| fig-cap: "Posterior predictive check of model 4.3. Observations were simulated to create posterior predictive distributions (one line per draw; 100 draws displayed here) and compared to the observed data (blue density)."
+#| code-fold: true
+
+
+draws |> 
+  slice_sample(n = 100) |> 
+  select(starts_with("y_pred"), .draw) |> 
+  
+  pivot_longer(cols = starts_with("y_pred")) |> 
+  
+  ggplot(aes(value, group = .draw)) +
+  geom_density(color = "gray") + 
+  geom_density(data = d, 
+               aes(height, group = NULL), 
+               color = "steelblue", 
+               linewidth = 2) +
+  
+  theme_classic()
+
+
+```
+
+
+## Model 4.5 - Curves from lines
+
+Here we will use full `Howell1` data set, which suggest a curved relationship between height and weight (@fig-figcurved).
+
+```{r}
+#| label: fig-figcurved
+#| fig-cap: "A clearly curved relationship between weight and height. The line represent the default smooth in `geom_smooth()`"
+#| code-fold: true
+
+
+d <- Howell1
+
+d |> 
+  ggplot(aes(weight, height)) +
+  geom_point(shape = 21, 
+             color = "steelblue", 
+             size = 3) +
+  geom_smooth(se = FALSE) +
+  theme_classic()
+
+
+```
+
+
+Model 4.5 is a parabolic model [@rethink, pp. 111]. The predictor variables are constructed outside Stan by standardizing the weight variable and creating an extra squared variable.
+
+```{r}
+
+
+x <- (d$weight - mean(d$weight)) / sd(d$weight)
+
+dl <- list(h = d$height,
+           x = x, 
+           x2 = x^2, 
+           N = length(d$height))
+
+```
+
+
+The model code (below) follows the definition, however, vectorization is used both in the likelihood and in the transformed parameters block (compared to e.g., m4.3).
+
+
+```{r}
+#| echo: false
+m4_5_code <- paste(readLines('models/m4-5.stan'), collapse = "\n")
+```
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+h_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &=  \alpha + \beta_1x_i + \beta_2x^2_i \\
+\alpha &\sim \text{Normal}(178, 20) \\
+\beta_1 &\sim \text{Log-Normal}(0,1) \\
+\beta_2 &\sim \text{Normal}(0,1) \\
+\sigma &\sim \operatorname{Uniform}(0, 50) \\
+\end{align}
+$$
+
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.5"
+#| code: !expr m4_5_code
+```
+
+
+:::
+
+:::
+
+
+
+
+```{r}
+
+# Compiling the model
+m4.5 <- cmdstan_model(stan_file = "models/m4-5.stan", 
+                      exe_file = "models/m4-5.exe")
+
+
+fit4.5 <- m4.5$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+precis(fit4.5)
+
+```
+
+
+Before recreating Figure 4.4 in the book we will fit the cubic regression model. The model formulation in the book differs from the `quap` code, below we follow the code formulation.
+
+
+```{r}
+#| echo: false
+m4_6_code <- paste(readLines('models/m4-6.stan'), collapse = "\n")
+```
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+h_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &=  \alpha + \beta_1x_i + \beta_2x^2_i \\
+\alpha &\sim \text{Normal}(178, 20) \\
+\beta_1 &\sim \text{Log-Normal}(0,1) \\
+\beta_2 &\sim \text{Normal}(0,10) \\
+\beta_3 &\sim \text{Normal}(0,10) \\
+\sigma &\sim \operatorname{Uniform}(0, 50) \\
+\end{align}
+$$
+
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.6"
+#| code: !expr m4_6_code
+```
+
+
+:::
+
+:::
+
+
+
+```{r}
+
+# Adding the x3 variable to the data list
+dl$x3 <- x^3
+
+# Check that data (names) are in the list 
+names(dl)
+
+# Compiling the model
+m4.6 <- cmdstan_model(stan_file = "models/m4-6.stan", 
+                      exe_file = "models/m4-6.exe")
+
+
+fit4.6 <- m4.6$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+precis(fit4.6)
+
+```
+
+We will also re-run m4.3 with the complete data set after slight adjustment of the model to tackle the standardized weight variable (m4.3d).
+
+
+```{r}
+#| echo: false
+m4_3d_code <- paste(readLines('models/m4-3d.stan'), collapse = "\n")
+```
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.3d"
+#| code: !expr m4_3d_code
 ```
 
 
 
 
+```{r}
 
-The model is defined as follows:
 
-```{stan, eval=FALSE,output.var="m4.1", code=readLines('models/m4-1.stan')}
+m4.3d <- cmdstan_model(stan_file = "models/m4-3d.stan", 
+                      exe_file = "models/m4-3d.exe")
+
+fit4.3d <- m4.3d$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+precis(fit4.3d)
+
 
 ```
+
+
+Prediction- and compatibility intervals are calculated from the models to reproduce Figure 4.11 [@rethink2020, pp. 112].
+
+
+```{r}
+#| fig-cap: "Recreating Figure 4.11. 89% prediction and compatibility intervals for model 4.3, 4.5 and 4.6 together with the data."
+#| label: fig-figure4.11
+#| code-fold: true
+#| fig-height: 4
+#| fig-width: 7
+
+
+# Prepare predictor variables for plotting
+pred <- data.frame(x = seq(from = -2.5, to = 2, by = 0.1)) |> 
+  mutate(x2 = x^2, 
+         x3 = x^3)
+
+
+draws4.3 <- fit4.3d$draws(format = "df")
+draws4.5 <- fit4.5$draws(format = "df")
+draws4.6 <- fit4.6$draws(format = "df")
+
+
+# prob for intervals
+lwr.prob <- 0.045
+upr.prob <- 0.955
+
+
+predictions <- bind_rows(
+  draws4.3 |> 
+  select(a, b,sigma, .chain:.draw) |> 
+  expand_grid(pred) |> 
+  rowwise() |> 
+  mutate(y_rep = rnorm(1, a + b * x, sigma)) |> 
+  ungroup() |> 
+  summarise(.by = x, 
+            mu = mean(a + b * x), 
+            lwr = quantile(a + b * x, lwr.prob), 
+            upr = quantile(a + b * x, upr.prob), 
+            pred.lwr = quantile(y_rep, lwr.prob), 
+            pred.upr = quantile(y_rep, upr.prob))  |> 
+  mutate(type = "linear"),
+
+  
+  draws4.5 |> 
+  select(a:b2, sigma, .chain:.draw) |> 
+  expand_grid(pred) |> 
+    
+  rowwise() |> 
+  mutate(y_rep = rnorm(1, a + b1 * x + b2 * x2, sigma)) |> 
+  ungroup() |> 
+    
+    
+  summarise(.by = x, 
+            mu = mean(a + b1 * x + b2 *x2 ), 
+            lwr = quantile(a + b1 * x + b2 *x2 , lwr.prob), 
+            upr = quantile(a + b1 * x + b2 *x2 , upr.prob), 
+            pred.lwr = quantile(y_rep, lwr.prob), 
+            pred.upr = quantile(y_rep, upr.prob)) |> 
+    mutate(type = "quadratic"),
+  
+  draws4.6 |> 
+  select(a:b3,sigma, .chain:.draw) |> 
+  expand_grid(pred) |> 
+    
+  rowwise() |> 
+  mutate(y_rep = rnorm(1, a + b1 * x + b2 * x2 + b3 * x3, sigma)) |> 
+  ungroup() |> 
+    
+  summarise(.by = x, 
+            mu = mean(a + b1 * x + b2*x2 + b3 * x3), 
+            lwr = quantile(a + b1 * x + b2*x2 + b3 * x3, lwr.prob), 
+            upr = quantile(a + b1 * x + b2*x2 + b3 * x3, upr.prob), 
+            pred.lwr = quantile(y_rep, lwr.prob), 
+            pred.upr = quantile(y_rep, upr.prob)) |> 
+    mutate(type = "cubic")) 
+
+
+
+# Fix the predictor variable for plotting
+dplot <- d |> 
+  mutate(x = (weight - mean(weight)) / sd(weight) ) 
+  
+# Plot predictions
+predictions |> 
+  mutate(type = factor(type, levels = c("linear", "quadratic", "cubic"))) |> 
+  ggplot(aes(x, mu)) + 
+  
+  geom_line() + 
+  geom_ribbon(aes(ymin = lwr, 
+                  ymax = upr), 
+              alpha = 0.2) +
+  
+    geom_ribbon(aes(ymin = pred.lwr, 
+                  ymax =   pred.upr), 
+              alpha = 0.2) +
+  
+  # Add data
+  geom_point(data = dplot, 
+             aes(x, height), 
+             shape = 21, 
+             color = "steelblue", 
+             size = 3, 
+             alpha = 0.5) +
+  
+  
+  
+  facet_wrap( ~ type, ncol = 3) + 
+  
+  theme_classic() + 
+  theme(strip.background = element_rect(color = "white")) + 
+  labs(x = "Standardized weight", 
+       y = "Height")
+
+
+```
+
+
+## Model 4.7 - Splines
+
+In the example with splines (Model 4.7), the `rethinking::cherry_blossoms` data are used. We filter the data directly to keep rows without `NA` in the `doy` variable.
+
+```{r}
+#| labels: loading-cherry
+
+data("cherry_blossoms")
+d <- cherry_blossoms |> 
+  filter(complete.cases(doy))
+
+```
+
+Next we will create the synthetic predictor variables needed to run the model. I'm also preparing the first panel for Figure 4.13 in [@rethink2020, pp. 118].
+
+```{r}
+#| label: fig-splines
+
+
+library(splines)
+num_knots <- 15
+knot_list <- quantile(d$year, 
+                      probs = seq(0,1, length.out = num_knots))
+
+B <- bs(d$year, 
+        knots = knot_list[-c(1, num_knots)], 
+        degree = 3, 
+        intercept = TRUE)
+
+p1 <- data.frame(B) |> 
+  cbind(year = d$year) |> 
+  pivot_longer(starts_with("X")) |> 
+  ggplot(aes(year, value, group = name)) +
+  geom_line() + 
+  theme_classic() + 
+  scale_y_continuous(breaks = c(0, 1)) + 
+  labs(x = "Year", 
+       y = "Basis value")
+
+
+```
+
+The model definition says that the outcome, D, is normally distributed with the parameters &mu; and &sigma;. &mu; is a linear combination of an intercept (&alpha;) and a set of weights (w~k~) for each basis function (B~k~). As noted on p. 118, the summation sign indicates that the products $w_kB_{k,i}$ are all added together. 
+
+The Stan program is created without &mu; as part of transformed parameters, instead the `a + w * B` is entered directly in the likelihood. Stan uses `*` for matrix multiplication, `B` is a matrix with `N` rows and `K` columns and `w` is a vector of size `K` and the resulting products are summed to a vector of N, corresponding to the `D` outcome (see the [Stan User's Guide](https://mc-stan.org/docs/stan-users-guide/regression.html#vectorization.section) under Matrix notation and vectorization). 
+
+```{r}
+#| echo: false
+m4_7_code <- paste(readLines('models/m4-7.stan'), collapse = "\n")
+```
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+D_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &=  \alpha + \sum_{k=1}^K w_kB_{k,i} \\
+\alpha &\sim \text{Normal}(100, 10) \\
+w_k &\sim \text{Normal}(0,10) \\
+\sigma &\sim \operatorname{Exponential}(1) \\
+\end{align}
+$$
+
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.7"
+#| code: !expr m4_7_code
+```
+
+
+:::
+
+:::
+
+
+
+The data needed for the Stan program is combined in a list. The Stan model is compiled, and executed. 
+
+```{r}
+
+dl <- list(N = nrow(d),
+           D = d$doy, 
+           K = ncol(B), 
+           B = B)
+
+m4.7 <- cmdstan_model(stan_file = "models/m4-7.stan", 
+                      exe_file = "models/m4-7.exe")
+
+fit4.7 <- m4.7$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+
+```
+
+The model runs fine! 
+
+I've included two sets of generated quantities in the model definition `y_pred` and `y_rep`. `y_pred` is defined as the predicted value for each observations. Similar to what is done in [@rethink2020, pp. 119 (R code 4.78)], the observations are used to predict &mu;. `y_rep` are predictions using both &mu; and &sigma; and can be used for posterior predictive checks [see also @gelman2014, ch. 6]. 
+
+Using estimates from the model we can prepare the last two panels of Figure 4.13 [@rethink2020, pp. 118].  
+
+```{r}
+#| label: fig-figure4.13
+#| fig-width: 7
+#| fig-height: 5
+#| fig-cap: "Reproduciing Figure 4.13 using the constructed basis components (top panel) the estimated weights (middle panel) and the corresponding model predictions of &mu; (bottom panel)."
+
+
+draws <- fit4.7$draws(format = "df")
+
+
+# Basis components times Weights
+
+p2 <- data.frame(B) |> 
+  mutate(year = d$year) |> 
+
+  pivot_longer(cols = starts_with("X"), 
+               values_to = "B") |> 
+  
+  inner_join(
+    draws |> 
+  select(starts_with("w")) |> 
+  pivot_longer(cols = everything(), values_to = "w") |> 
+  mutate(name = gsub("\\]", "", gsub("w\\[", "X", name))) |> 
+  summarise(.by = name, 
+            w = mean(w)) 
+  ) |> 
+  
+  mutate(prod = B * w) |> 
+
+  ggplot(aes(year, prod, group = name)) + 
+  geom_line() +
+  theme_classic() + 
+  labs(x = "Year", 
+       y = "basis * weigt")
+  
+
+
+
+
+
+# mu
+p3 <- draws |> 
+  select(starts_with("y_pred")) |> 
+  pivot_longer(cols = everything()) |> 
+  
+  inner_join(data.frame(name = paste0("y_pred[", 1:nrow(d), "]"), 
+                        year = d$year)) |> 
+
+
+  summarise(.by = year, 
+            mu = mean(value), 
+            lwr = quantile(value, 0.015), 
+            upr = quantile(value, 0.985)) |> 
+  
+  ggplot(aes(year, mu)) + 
+  
+  geom_point(data = d, 
+             aes(year, doy), 
+             alpha = 0.4, 
+             color = "steelblue") +
+  
+  geom_ribbon(aes(ymin = lwr, 
+                  ymax = upr), 
+              alpha = 0.5)  + 
+  theme_classic() + 
+  labs(x = "Year", 
+       y = "Day in year")
+  
+  
+
+
+p1 / p2 / p3
+
+
+```
+
+
+## More on splines
+
+
+As the weights are a "population" of parameters we could regularize them by having the model learn about the prior for $w_k$ from the data. This introduces an hierarchical structure into the model. Extreme weights are regularized towards the global average of weights. 
+
+An alternative is to use a smoothing function that makes neighboring weights more similar, this is the penalized spline model described in Milad Kharratzadeh case study on Splines in Stand ([found here](https://mc-stan.org/learn-stan/case-studies/splines_in_stan.html))  
+
+Both the above alternatives are implemented in models 4.7b and 4.7c described below.
+
+```{r}
+#| echo: false
+m4_7b_code <- paste(readLines('models/m4-7b.stan'), collapse = "\n")
+```
+
+
+```{r}
+#| echo: false
+m4_7c_code <- paste(readLines('models/m4-7c.stan'), collapse = "\n")
+```
+
+```{stan}
+#| eval: false
+#| output.var: "m4.7b"
+#| code: !expr m4_7b_code
+```
+
+
+```{stan}
+#| eval: false
+#| output.var: "m4.7c"
+#| code: !expr m4_7c_code
+```
+
+
+Fitting both models shows the effect of the spline model on the wigglyness of the &mu; predictions.
+
+
+
+```{r}
+#| code-fold: true
+
+
+dl <- list(N = nrow(d),
+           D = d$doy, 
+           K = ncol(B), 
+           B = B)
+
+m4.7b <- cmdstan_model(stan_file = "models/m4-7b.stan", 
+                      exe_file = "models/m4-7b.exe")
+
+fit4.7b <- m4.7b$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+m4.7c <- cmdstan_model(stan_file = "models/m4-7c.stan", 
+                      exe_file = "models/m4-7c.exe")
+
+fit4.7c <- m4.7c$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+spline_plot <- function(draws, title, d) {
+  
+ p  <- draws |> 
+  select(starts_with("y_pred")) |> 
+  pivot_longer(cols = everything()) |> 
+  
+  inner_join(data.frame(name = paste0("y_pred[", 1:nrow(d), "]"), 
+                        year = d$year)) |> 
+
+
+  summarise(.by = year, 
+            mu = mean(value), 
+            lwr = quantile(value, 0.015), 
+            upr = quantile(value, 0.985)) |> 
+  
+  ggplot(aes(year, mu)) + 
+  
+  geom_point(data = d, 
+             aes(year, doy), 
+             alpha = 0.4, 
+             color = "steelblue") +
+  
+  geom_ribbon(aes(ymin = lwr, 
+                  ymax = upr), 
+              alpha = 0.5)  + 
+  theme_classic() + 
+  labs(x = "Year", 
+       y = "Day in year", 
+       title = title)
+  
+  
+}
+
+
+
+
+
+
+
+```
+
+
+
+```{r}
+#| warning: false
+#| label: fig-splinecomp
+#| fig-cap: "Comparing different complexities in Spline models. Regularizing the weights gives a smoother curve."
+#| fig-width: 7
+#| fig-height: 7
+#| code-fold: true
+
+precis(fit4.7c)
+
+draws_b <- fit4.7b$draws(format = "df")
+draws_c <- fit4.7c$draws(format = "df")
+
+p3 <- spline_plot(draws, title = "Spline model", d)
+p3b <- spline_plot(draws_b, title = "Regularized weights", d)
+p3c <- spline_plot(draws_c, title = "Locally regularized weights", d)
+
+
+# Compare mean mu
+
+post_mean <- function(draws, d, model ) {
+  
+  draws |> 
+  select(starts_with("y_pred")) |> 
+  pivot_longer(cols = everything()) |> 
+  
+  inner_join(data.frame(name = paste0("y_pred[", 1:nrow(d), "]"), 
+                        year = d$year)) |> 
+
+
+  summarise(.by = year, 
+            mu = mean(value)) |> 
+    mutate(model = model)
+  
+}
+
+
+p4 <- bind_rows(
+  post_mean(draws, d, "m4.7"), 
+  post_mean(draws_b, d, "m4.7b"), 
+  post_mean(draws_c, d, "m4.7c"), 
+) |> 
+  ggplot(aes(year, mu, color = model)) + 
+  geom_line() + 
+  theme_classic() +
+    labs(
+      x = "Year", 
+       y = "Day in year", 
+      color = "Model")
+
+
+
+
+
+
+
+p3 / p3b / p3c / p4
+
+```
+
+
+In later chapters we will discuss how to introduce hierarchical components and how to compare models for out of sample performance.
 
 

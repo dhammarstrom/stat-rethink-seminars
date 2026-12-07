@@ -1,18 +1,25 @@
 color:
   palette:
     dark-grey: "#222222"
+    green6: "#004002"
     green3: "#E9F6E7"
     white: "#ffffff"
+    sand: "#434f40"
   background: white
-  foreground: black
-  primary: black
+  foreground: sand
+  primary: green6
 
 logo: 
   medium: resources/inn-eng.png
 
 typography:
   fonts:
-    - family: Roboto
+    - family: Karla
       source: google
-  base: Roboto
-  headings: Roboto
+    - family: Noto Sans  
+      source: google
+    - family: Fira Code
+      source: google
+  base: Karla
+  headings: Noto Sans
+  monospace: Fira Code

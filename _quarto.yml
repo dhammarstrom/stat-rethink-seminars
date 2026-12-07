@@ -4,12 +4,18 @@ project:
 book:
   title: "Statistical Rethinking Seminars"
   author: "Daniel Hammarström"
-  date: "2024-12-14"
+  date: "2025-12-19"
   chapters:
     - index.qmd
     - 00-resources.qmd
     - 01-notation.qmd
-    - 05-ch4-stanmodels.qmd
+    - 02-dags.qmd
+    - part: "Chapter notes and Stan models"
+      chapters:
+      - 05-ch4-stanmodels.qmd
+      - 06-ch5-stanmodels.qmd
+      - 07-ch6-stanmodels.qmd
+      - 11-ch11-stanmodels.qmd
     
 brand: _brand.yml
 bibliography: resources/references.bib
@@ -22,5 +28,5 @@ format:
       toggle: false
       caption: none
 code-block-bg: true
-code-block-border-left: "#31BAE9"
+code-block-border-left: "#B5CFB6"
 highlight-style: atom-one

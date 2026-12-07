@@ -1,0 +1,30 @@
+/* Model 4.5 pp. 111
+A parabolic model
+*/
+data {
+  int<lower=0> N;
+  vector[N] h;
+  vector[N] x;
+  vector[N] x2;
+} 
+parameters {
+  real a;
+  real<lower=0> b1;
+  real b2;
+  real<lower=0, upper=50> sigma;
+}
+transformed parameters {
+  vector[N] mu;
+  // Vectorized transformed parameter
+  mu = a + b1 * x + b2 * x2;
+
+}
+model {
+  // Priors
+  a ~ normal(178, 20);
+  b1 ~ lognormal(0,1);
+  b2 ~ normal(0,1);
+  sigma ~ uniform(0,50);
+  // Likelihood
+  h ~ normal(mu, sigma);
+}

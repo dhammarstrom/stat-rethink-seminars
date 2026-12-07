@@ -1,0 +1,377 @@
+---
+title: "Chapter 5: The Many variables & The Spurious Waffles"
+reference-location: margin
+citation-location: margin
+editor_options: 
+  chunk_output_type: console
+---
+
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+# Loading packages
+library(cmdstanr)
+library(rethinking)
+library(tidyverse)
+
+```
+
+## Model 5.1
+
+The first model of the chapter does not contain any surprises. However, a method for drawing samples from the prior is presented in the form of the function `extract.prior`. We can include similar behaviour into our Stan models by making sampling from the likelihood conditional on a flag. 
+
+
+
+
+
+The model is defined as:
+
+
+
+```{r}
+#| echo: false
+m5_1_code <- paste(readLines('models/m5-1.stan'), collapse = "\n")
+```
+
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+D_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &= \alpha + \beta_A A \\ 
+\alpha &\sim \operatorname{Normal}(0, 0.2) \\
+\beta_A &\sim \operatorname{Normal}(0, 0.5) \\
+\sigma &\sim \operatorname{Exponential}(1)
+\end{align}
+$$
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m5.1"
+#| code: !expr m5_1_code
+```
+
+
+:::
+
+:::
+
+To run the model we will have to prepare the data and include the flag variable. 
+
+```{r}
+
+# Loading data
+data(WaffleDivorce) 
+dat <- WaffleDivorce  
+
+dl <- list(
+  N = length(dat$Divorce),
+  D = standardize(dat$Divorce), 
+  M = standardize(dat$Marriage), 
+  A = standardize(dat$MedianAgeMarriage),
+  prior_only = 1
+)
+
+```
+
+
+Next we are compiling the model. 
+
+
+```{r}
+#| eval: true
+
+# Compiling the model
+m5.1 <- cmdstan_model(stan_file = "models/m5-1.stan", 
+                      exe_file = "models/m5-1.exe")
+
+```
+
+The model is now ready to run using only the prior. 
+
+```{r}
+
+fit5.1 <- m5.1$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+
+```
+
+The prior model samples fine. Using the draws we can construct a prior predictive check similar to Figure 5.3 [@rethink2020, pp. 127].
+
+
+```{r}
+#| fig-cap: "Recreating figure 5.3 from a prior-only sample."
+
+draws5.1 <- fit5.1$draws(format = "df")
+
+draws5.1 |> 
+  select(a, ba, .iteration) |>
+  slice_sample(n = 50) |> 
+  expand_grid(A = seq(from = -2, to = 2, by = 0.2)) |> 
+
+  ggplot(aes(A, a + ba * A, group = .iteration)) + 
+  geom_line() + 
+  labs(x = "Median age marriage (std)", 
+       y = "Divorce rate (std)")
+
+
+```
+
+The benefits of using the same model program for prior and posterior analysis maybe becomes more obvious when the model gets complex and there is no easy way to do prior simulations. Additionally, the `prior_only` flag saves us from having to re-compile a new model that contains the likelihood.  
+
+We will do posterior predictions next. All we need to change is the flag variable.
+
+
+```{r}
+
+dl$prior_only <- 0
+
+fit5.1 <- m5.1$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+draws5.1 <- fit5.1$draws(format = "df")
+
+```
+
+
+Plotting the posterior and data provides a check for the model.
+
+```{r}
+#| fig-cap: "Recreating one panel from Figure 5.2." 
+
+draws5.1 |> 
+  select(a, ba, .iteration) |> 
+   
+  expand_grid(A = seq(from = -3, to = 3, by = 0.2)) |> 
+  
+  mutate(y_pred = a + ba * A) |> 
+  
+  summarise(.by = A, 
+            m = mean(y_pred), 
+            lwr = quantile(y_pred, 0.055), 
+            upr = quantile(y_pred, 0.945)) |> 
+  
+
+  
+  ggplot(aes(A, m)) + 
+  geom_ribbon(aes(ymin = lwr, 
+                  ymax = upr ), 
+              alpha = 0.2) + 
+  geom_line()  + 
+  geom_point(data = data.frame(A = dl$A, 
+                               D = dl$D), 
+             aes(A, D)) + 
+   
+  scale_x_continuous(
+    labels = function(x) round(x * sd(dat$MedianAgeMarriage) + mean(dat$MedianAgeMarriage),1),
+    name = "Median age at marriage") +
+  scale_y_continuous(
+    labels = function(y) round(y * sd(dat$Divorce) + mean(dat$Divorce),1),
+    name = "Divorce rate") + 
+  theme_classic()
+
+
+```
+
+
+## Model 5.2
+
+Model 5.2 does not introduce anything new. We fit it to able to compare posterior estimates later on. 
+
+The model is defined as:
+
+```{r}
+#| echo: false
+m5_2_code <- paste(readLines('models/m5-2.stan'), collapse = "\n")
+```
+
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+D_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &= \alpha + \beta_M M \\ 
+\alpha &\sim \operatorname{Normal}(0, 0.2) \\
+\beta_M &\sim \operatorname{Normal}(0, 0.5) \\
+\sigma &\sim \operatorname{Exponential}(1)
+\end{align}
+$$
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m5.2"
+#| code: !expr m5_2_code
+```
+
+
+:::
+
+:::
+
+
+
+
+```{r}
+
+# Compiling the model
+m5.2 <- cmdstan_model(stan_file = "models/m5-2.stan", 
+                      exe_file = "models/m5-2.exe")
+
+
+fit5.2 <- m5.2$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+draws5.2 <- fit5.2$draws(format = "df")
+
+precis(fit5.2)
+  
+```
+
+
+
+
+## Model 5.3
+
+The model is defined as:
+
+```{r}
+#| echo: false
+m5_3_code <- paste(readLines('models/m5-3.stan'), collapse = "\n")
+```
+
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+D_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &= \alpha + \beta_M M + \beta_A A  \\ 
+\alpha &\sim \operatorname{Normal}(0, 0.2) \\
+\beta_M &\sim \operatorname{Normal}(0, 0.5) \\
+\beta_A &\sim \operatorname{Normal}(0, 0.5) \\
+\sigma &\sim \operatorname{Exponential}(1)
+\end{align}
+$$
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m5.3"
+#| code: !expr m5_3_code
+```
+
+
+:::
+
+:::
+
+
+
+
+In Model 5.3, an additional predictor variable is introduced. The data is already in the data list.
+
+In the code block below I'm compiling the model, fitting it using the data and plotting predictions. 
+
+
+```{r}
+#| eval: true
+
+# Compiling the model
+m5.3 <- cmdstan_model(stan_file = "models/m5-3.stan", 
+                      exe_file = "models/m5-3.exe")
+
+
+fit5.3 <- m5.3$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+draws5.3 <- fit5.3$draws(format = "df")
+
+precis(fit5.3)
+  
+```
+
+
+Recreating the comparison between the models is done below
+
+```{r}
+ 
+bind_rows(
+  draws5.3 |> 
+  select(bm, ba) |> 
+  pivot_longer(cols = everything(), 
+               values_to = "value", 
+               names_to = "param") |> 
+  mutate(model = "m5.3"), 
+  
+  draws5.2 |> 
+    select(bm) |> 
+    mutate(param = "bm", 
+           model = "m5.2") |> 
+    select(param, value = bm, model), 
+  
+  draws5.1 |> 
+    select(ba) |> 
+    mutate(param = "ba", 
+           model = "m5.1") |> 
+    select(param, value = ba, model) ) |>  
+  
+  ggplot(aes(value, color = model)) + 
+  geom_density() + 
+  facet_wrap(~ param)
+
+```
+
+
+
+
+
+
+
+

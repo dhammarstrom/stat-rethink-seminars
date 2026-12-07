@@ -1,0 +1,125 @@
+---
+title: "Developing an analysis: Estimation of Protein Fractional Synthesis rate (FSR)"
+bibliography: resources/references.bib
+format: typst
+---
+
+The rate at which new proteins are formed in skeletal muscle can be estimated after oral administration of deuterium (heavy water; D~2~O) and the parallel measurement of the fractional incorporation of D~2~O into muscle proteins and its availability in circulation. Specifically, we are measuring the incorporation of deuterium oxide (D~2~O) into muscle alanine (<sup>2</sup>H-ala vs. <sup>1</sup>H-ala) and plasma <sup>2</sup>H-ala, used as a precursor enrichment. The <sup>2</sup>H to <sup>1</sup>H ratio is transformed to atom percent excess (APE) and used for estimation.
+
+The percentage fractional synthetic rate per day (FSR) is calculated as 
+
+$$
+\text{FSR} = \frac{\text{APE}_{\text{ala}}}{\text{APE}_\text{plasma} \times \text{t}} \times 100
+$$
+
+where APE<sub>ala</sub> is the protein-bound <sup>2</sup>H-alanine, APE<sub>p</sub> is the mean serum precursor enrichment of <sup>2</sup>H-ala over the time period, and t is the time between ingestion of deuterium and a muscle biopsy.
+
+The FSR is commonly estimated by calculating the area under the blood curve to represent the precursor pool. It is expected that the blood enrichment reaches a maximum value within a few hours after ingestion of D~2~O and then decays exponentially over time [@holm2013;@Wilkinson2014]. We confirm this general pattern in our data in @fig-raw-enrich, which shows scaled blood enrichment values for two participants in our data set and their corresponding AUCs, calculated from the observed data.
+
+```{r}
+#| fig-cap: "Pattern of blood enrichment after ingestion of deuterium and subsequent calculation of area under the curve for enrichment in the serum precursor pool."
+#| label: fig-raw-enrich
+#| fig-width: 5
+#| fig-height: 4.5
+#| echo: false
+#| message: false
+#| warning: false
+
+
+
+colscale <- c(
+        "#2E641C", "#2E8A83", "#4A43A9",
+        "#C45CAD", "#DB9D79", "#9EB8F8", "#C5FFC2") 
+
+
+
+
+# Helper function to calculate AUC from observed data
+# 
+# x, a vector of time values
+# y, a vector of enrichment values
+# The function returns a numeric value representing the area under the curve
+area_under_curve <- function(x, y) {
+        # Check if the lengths of x and y are the same
+        if (length(x) != length(y)) {
+                stop("x and y must have the same length")
+        }
+        
+        # Calculate the differences between consecutive x values (delta x)
+        dx <- diff(x)
+        
+        # Calculate the average of consecutive y values
+        avg_y <- (y[-1] + y[-length(y)]) / 2
+        
+        # Calculate the area using the trapezoidal rule
+        area <- sum(dx * avg_y)
+        
+        return(area)
+}
+
+
+
+
+library(contratraindata)
+library(tidyverse)
+library(cowplot)
+
+
+
+dat <- contratraindata::ct_bwenrichment %>%
+        inner_join(contratraindata::ct_participants) %>%
+        filter(group %in% c("g1", "g2", "g3", "g4")) %>% # Groups defined above
+        select(participant, x = days, bwenrichment) %>%
+        ## Indexing participant ids, this creates an integer sequence from 1:36
+        mutate(participant_id = as.numeric(gsub("ID", "", participant)), 
+               participant = dense_rank(participant_id)) %>%
+        ## Scaling the data to the maximum to allow for a simpler model.
+        mutate(y = bwenrichment / max(bwenrichment))  %>%
+        select(participant, x, y, bwenrichment) 
+
+
+auc_dat <- dat %>%
+        summarise(.by = participant, 
+                  auc = area_under_curve(x, y)) 
+
+
+inset_plot <-  auc_dat %>%
+        filter(participant %in% c(3, 6)) %>%
+        ggplot(aes(as.factor(participant), auc, fill = as.factor(participant))) + 
+        geom_bar(stat = "identity", color = "black") +
+        scale_fill_manual(values = colscale[c(2,6)]) +
+        theme_classic() + 
+        
+        labs(x = "Participant", 
+             y = "Serum Enrichment (APE/max(APE))\nAUC") + 
+        
+        theme(legend.position = "none", 
+              axis.text.y = element_text(size = 8), 
+              axis.title.y =element_text(size = 8), 
+              axis.text.x = element_text(size = 8), 
+              axis.title.x =element_text(size = 8))
+
+
+
+
+
+enrich_plot <- dat %>%
+        filter(participant %in% c(3, 6)) %>%
+        ggplot(aes(x, y, group = participant, fill  = as.factor(participant))) + 
+        geom_line() +
+        geom_point(size = 4, shape = 21) +
+        scale_fill_manual(values = colscale[c(2,6)]) +
+        
+        theme_classic() + 
+        
+        labs(x = "Days", 
+             y = "Serum Enrichment (APE/max(APE))") + 
+        
+        theme(legend.position = "none")
+        
+        
+ggdraw(enrich_plot) + draw_plot(inset_plot, 0.7, 0.12, 0.25, 0.5)
+
+
+```
+

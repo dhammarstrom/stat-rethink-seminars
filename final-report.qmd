@@ -1,0 +1,24 @@
+---
+title: "HEV9008: Statistical Rethinking"
+subtitle: "Final course assignment"
+author: "Course coordinator: Daniel Hammarström (daniel.hammarstrom@inn.no)"
+date: 2026-01-15
+format: typst
+---
+
+The formal assessment in the *Course* HEV9008 is an individual written assignment graded as Pass or Fail. You may choose the language of the report (Scandinavian or English). 
+
+The report should describe the workflow for working on a specific scientific problem. Describe you choosen problem (and data) and your strategy for answering questions regarding the problem using graphical (directed acyclic graphs) and statistical models. Use synthetic data to validate your models. Use prior predictive checks to check assumptions of your statistical models and e.g., posterior predictive checks to assess model fit. You may want to select among competing models, although multiple parallel models can also provide a richer understanding of your problem. Interpret your posterior in light of your specific questions and consider doing sensitivity analyses to e.g., assess the influence of prior information.  
+
+The course syllabus says that students "can create and perform data analysis workflows in the R programming language". However, any suitable programming language will be OK in the assignment.
+
+The report is expected to be created as a reproducible report, meaning that all code used to create the report could be made available. The actual report can include references to e.g., a GitHub repository with the relevant material. However, the actual report should be a PDF written in a more polished format. For example, some computer code can be hidden in the report to make it more readable.
+
+
+
+
+
+
+
+
+

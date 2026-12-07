@@ -1,0 +1,180 @@
+---
+title: "Chapter 7: Ulysses' Compass"
+reference-location: margin
+citation-location: margin
+editor_options: 
+  chunk_output_type: console
+bibliography: resources/references.bib
+---
+
+---
+
+
+
+## 
+
+
+
+```{r}
+#| fig-cap: "Recreating figure 7.2 [@rethink2020, pp. 195]"
+#| code-fold: true
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(rethinking)
+library(cmdstanr)
+
+
+# Input the data
+
+sppnames <- c( "afarensis","africanus","habilis","boisei",  "rudolfensis","ergaster","sapiens") 
+
+brainvolcc <- c( 438 , 452 , 612, 521, 752, 871, 1350 ) 
+masskg <- c( 37.0 , 35.5 , 34.5 , 41.5 , 55.5 , 61.0 , 53.5 ) 
+
+d <- data.frame( species=sppnames , brain=brainvolcc , mass=masskg )
+
+
+# Plotting 
+library(ggrepel)
+
+d |> 
+  ggplot(aes(mass, brainvolcc)) + 
+  geom_point(shape = 21) + 
+  geom_text_repel(aes(labels = species)) +
+  theme_classic() + 
+  labs(x = "Body mass (kg)", 
+       y = "Brain volume (cc)")
+
+
+## Standardizing/rescaling
+
+d$mass_std <- (d$mass - mean(d$mass)) / sd(d$mass)
+d$brain_std <- d$brain / max(d$brain)
+
+
+```
+
+
+
+```{r}
+#| echo: false
+m7_1_code <- paste(readLines('models/m7-1.stan'), collapse = "\n")
+```
+
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+b_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &= \alpha + \beta \text{m}_i  \\ 
+\alpha &\sim \operatorname{Normal}(0.5, 1) \\
+\beta &\sim \operatorname{Normal}(0, 10) \\
+\operatorname{Log}(\sigma) &\sim \operatorname{Normal}(0,1)
+\end{align}
+$$
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m7.1"
+#| code: !expr m7_1_code
+```
+
+
+:::
+
+:::
+
+When running the model we get slow sampling!
+
+```{r}
+#| eval: true
+
+
+
+
+# Compiling the model
+m7.1 <- cmdstan_model(stan_file = "models/m7-1.stan", 
+                      exe_file = "models/m7-1.exe")
+
+```
+
+
+```{r}
+
+dl <- list(
+  N = length(d$brain_std), 
+  brain_std = d$brain_std, 
+  mass_std = d$mass_std, 
+  prior_only = 1
+)
+
+
+
+fit7.1 <- m7.1$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+```
+
+
+
+```{r}
+
+draws7.1 <- fit7.1$draws(format = "df")
+
+
+draws7.1 |> 
+  select(a, b, log_sigma, .iteration) |> 
+  slice_sample(n = 50) |> 
+  expand_grid(bm = seq(from = 0, to = 1, by =.1)) |> 
+  ggplot(aes(bm, a + b * bm, group = .iteration)) + geom_line()
+  
+
+
+```
+
+
+
+Sampling from the posterior. 
+
+```{r}
+
+
+dl$prior_only <- 0
+
+fit7.1 <- m7.1$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+
+
+
+
+
+
+```
+
+
+
+
+
+
+

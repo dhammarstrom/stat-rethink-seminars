@@ -9,7 +9,7 @@ This series of seminars is based on the book [*Statistical Rethinking*](https://
 
 We will meet every week for discussions. Meetings will be held as seminars to discuss the book's material and exercises. This learning strategy requires you to prepare to participate actively in discussions. Preparation includes reading the relevant chapters, watching the lectures, and working on the exercises. Many exercises require coding in your preferred coding environment. The book mostly includes R code, but other programming languages have also been used to work on the material (see resources).
 
-The seminar series follows the same structure as the [course given by Richard McElreath (in 2025)](https://github.com/rmcelreath/stat_rethinking_2025) @tbl-content. Beginning on the 22nd of January 2026, we will meet weekly for 10 weeks.
+The seminar series follows the same structure as the [course given by Richard McElreath (in 2025)](https://github.com/rmcelreath/stat_rethinking_2025) @tbl-content. Beginning on the 28th of January 2027, we will meet weekly for 10 weeks.
 
 
 ## Prerequisites and resources
@@ -21,16 +21,16 @@ You can find resources related to Bayesian modelling [here](00-resources.qmd)
 
 |Week |Date (time) |Chapters |Lectures|
 |---|---|---|---|
-|4  |2026-01-22 (13:00)|1-3  |[1, 2](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|5  |2026-01-29 (13:00)|4    |[3, 4](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus) 
-|6  |2026-02-05 (13:00)|5-6  |[5, 6](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|7  |2026-02-12 (13:00)|7-9  |[7, 8](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|8  |2026-02-19 (13:00)|10-11|[9, 10](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|9  |2026-02-26 (13:00)|11-12|[11, 12](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|10 |2026-03-05 (13:00)|13   |[13, 14](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|11 |2026-03-12 (13:00)|14   |[15, 16](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|12 |2026-03-19 (13:00)|15   |[17, 18](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
-|13 |2026-03-26 (13:00)|16-17|[19, 20](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|4  |2027-01-28 (13:00-15:00)|1-3  |[1, 2](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|5  |2027-02-04 (13:00-15:00)|4    |[3, 4](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus) 
+|6  |2027-02-11 (13:00-15:00)|5-6  |[5, 6](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|7  |2027-02-18 (13:00-15:00)|7-9  |[7, 8](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|8  |2027-02-25 (13:00-15:00)|10-11|[9, 10](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|9  |2027-03-04 (13:00-15:00)|11-12|[11, 12](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|10 |2027-03-11 (13:00-15:00)|13   |[13, 14](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|11 |2027-03-18 (13:00-15:00)|14   |[15, 16](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|13 |2027-04-01 (13:00-15:00)|15   |[17, 18](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
+|14 |2027-04-08 (13:00-15:00)|16-17|[19, 20](https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus)
 
 : The course schedule {#tbl-content}
 

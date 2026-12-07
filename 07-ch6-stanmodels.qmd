@@ -1,0 +1,158 @@
+---
+title: "Chapter 6: The Haunted Dag & The Causal Terror"
+reference-location: margin
+citation-location: margin
+editor_options: 
+  chunk_output_type: console
+---
+
+
+## Model 6.1: (extreme) Multicollinearity
+
+Packages first.
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+
+library(rethinking)
+library(cmdstanr)
+library(tidyverse)
+
+```
+
+The first model of the chapter addresses multicollinearity by analysing simulated data. 
+
+From the book [@rethink2020, pp. 163] we get the following code:
+
+```{r}
+
+N <- 100 # number of individuals 
+set.seed(909) 
+height <- rnorm(N,10,2)        # sim total height of each 
+leg_prop <- runif(N,0.4,0.5)   # leg as proportion of height 
+leg_left <- leg_prop*height +  # sim left leg as proportion + error 
+  rnorm( N , 0 , 0.02 ) 
+leg_right <- leg_prop*height + # sim right leg as proportion + error 
+  rnorm( N , 0 , 0.02 )        # combine into data frame 
+
+
+dl <- list(
+  N = length(height),
+  H = height,
+  ll = leg_left,
+  rl = leg_right)
+
+
+```
+
+
+The model implemented in Stan looks like this, with the corresponding mathematical definition.
+
+
+```{r}
+#| echo: false
+m6_1_code <- paste(readLines('models/m6-1.stan'), collapse = "\n")
+```
+
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+$$
+\begin{align}
+H_i &\sim \operatorname{Normal}(\mu_i, \sigma) \\
+\mu &= \alpha + \beta_L \text{LL} + \beta_R \text{RL} \\ 
+\alpha &\sim \operatorname{Normal}(10, 100) \\
+\beta_L, \beta_R &\sim \operatorname{Normal}(2, 10) \\
+\sigma &\sim \operatorname{Exponential}(1)
+\end{align}
+$$
+:::
+
+::: {.column width="60%"}
+
+
+
+```{stan}
+#| eval: false
+#| output.var: "m5.1"
+#| code: !expr m6_1_code
+```
+
+
+:::
+
+:::
+
+When running the model we get slow sampling!
+
+```{r}
+#| eval: true
+
+# Compiling the model
+m6.1 <- cmdstan_model(stan_file = "models/m6-1.stan", 
+                      exe_file = "models/m6-1.exe")
+
+```
+
+
+```{r}
+
+fit6.1 <- m6.1$sample(
+        data = dl,                 # The list of variables
+        iter_sampling = 2000,      # Number of iterations for sampling
+        iter_warmup = 1000,        # Number of warm-up iterations
+        chains = 1,                # Number of Markov chains
+        refresh = 1000             # Number of iterations before each print
+)
+
+```
+
+The sampling also produces transitions hitting the maximum treedepth.
+
+This reminds of the [folk theorem of statistical computing](https://statmodeling.stat.columbia.edu/2008/05/13/the_folk_theore/), "When you have computational problems, often there’s a problem with your model" (Gelman).
+
+The model in this case is silly, we do not learn anything more from including the right leg after having the left leg in the model. The algorithm struggles because of the correlated parameter values and so, we have reached computational problems because of a bad model.
+
+The posterior might still be the correct one. Let's try to combine the parameter estimates (&beta;~LL~ and &beta;~RL~) to see if their sum is what we are looking for. 
+
+```{r}
+#| fig-cap: "There are many possible alternatives for parameter &beta;~LL~ and &beta;~RL~ to produce the sum seen in the upper panel."
+#| code-fold: true
+
+
+draws6.1 <- fit6.1$draws(format = "df")
+
+
+p1 <- draws6.1 |> 
+  select(.iteration, bl, br) |> 
+  mutate(bb_sum = bl + br) |> 
+  pivot_longer(cols = bl:bb_sum, 
+               names_to = "Parameter") |> 
+  ggplot(aes(value, fill = Parameter)) + geom_density() + 
+  facet_wrap(~ Parameter, scales = "free_y", ncol = 1) + 
+  theme_classic()
+
+p1
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
