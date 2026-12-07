@@ -416,19 +416,20 @@ Chain 1 Iteration: 1000 / 3000 [ 33%]  (Warmup)
 Chain 1 Iteration: 1001 / 3000 [ 33%]  (Sampling) 
 Chain 1 Iteration: 2000 / 3000 [ 66%]  (Sampling) 
 Chain 1 Iteration: 3000 / 3000 [100%]  (Sampling) 
-Chain 1 finished in 1.6 seconds.</code></pre>
+Chain 1 finished in 2.1 seconds.</code></pre>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>a_sd <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>prior_2_m11<span class="fl">.4</span> <span class="ot">&lt;-</span> m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">sample</span>(</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>b_sd <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>prior_2_m11<span class="fl">.4</span> <span class="ot">&lt;-</span> m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">sample</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Running MCMC with 1 chain...
@@ -438,7 +439,7 @@ Chain 1 Iteration: 1000 / 3000 [ 33%]  (Warmup)
 Chain 1 Iteration: 1001 / 3000 [ 33%]  (Sampling) 
 Chain 1 Iteration: 2000 / 3000 [ 66%]  (Sampling) 
 Chain 1 Iteration: 3000 / 3000 [100%]  (Sampling) 
-Chain 1 finished in 1.6 seconds.</code></pre>
+Chain 1 finished in 1.4 seconds.</code></pre>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
@@ -543,7 +544,7 @@ Chain 1 Iteration: 1000 / 3000 [ 33%]  (Warmup)
 Chain 1 Iteration: 1001 / 3000 [ 33%]  (Sampling) 
 Chain 1 Iteration: 2000 / 3000 [ 66%]  (Sampling) 
 Chain 1 Iteration: 3000 / 3000 [100%]  (Sampling) 
-Chain 1 finished in 3.0 seconds.</code></pre>
+Chain 1 finished in 2.7 seconds.</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -559,9 +560,9 @@ Chain 1 finished in 3.0 seconds.</code></pre>
 Computed from 2000 by 504 log-likelihood matrix.
 
           Estimate   SE
-elpd_waic   -265.9  9.5
-p_waic         8.3  0.4
-waic         531.9 18.9</code></pre>
+elpd_waic   -266.0  9.5
+p_waic         8.4  0.4
+waic         532.0 18.9</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">waic</span>(llm11<span class="fl">.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -569,15 +570,15 @@ waic         531.9 18.9</code></pre>
 Computed from 2000 by 504 log-likelihood matrix.
 
           Estimate   SE
-elpd_waic   -265.3  9.5
-p_waic         7.6  0.4
-waic         530.7 19.1</code></pre>
+elpd_waic   -265.4  9.6
+p_waic         7.8  0.4
+waic         530.8 19.1</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>loo<span class="sc">::</span><span class="fu">loo_compare</span>(<span class="fu">waic</span>(llm11<span class="fl">.4</span>), <span class="fu">waic</span>(llm11<span class="fl">.5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       elpd_diff se_diff
 model2  0.0       0.0   
-model1 -0.6       0.6   </code></pre>
+model1 -0.6       0.7   </code></pre>
 </div>
 </div>
 </section>
@@ -1167,130 +1168,131 @@ McElreath, Richard. 2020. <em>Statistical Rethinking: A <span>Bayesian</span> Co
 <span id="cb18-112"><a href="#cb18-112" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-113"><a href="#cb18-113" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-114"><a href="#cb18-114" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>a_sd <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
-<span id="cb18-115"><a href="#cb18-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-116"><a href="#cb18-116" aria-hidden="true" tabindex="-1"></a>prior_2_m11<span class="fl">.4</span> <span class="ot">&lt;-</span> m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">sample</span>(</span>
-<span id="cb18-117"><a href="#cb18-117" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
-<span id="cb18-118"><a href="#cb18-118" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
-<span id="cb18-119"><a href="#cb18-119" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
-<span id="cb18-120"><a href="#cb18-120" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
-<span id="cb18-121"><a href="#cb18-121" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
-<span id="cb18-122"><a href="#cb18-122" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb18-123"><a href="#cb18-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-115"><a href="#cb18-115" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>b_sd <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb18-116"><a href="#cb18-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-117"><a href="#cb18-117" aria-hidden="true" tabindex="-1"></a>prior_2_m11<span class="fl">.4</span> <span class="ot">&lt;-</span> m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">sample</span>(</span>
+<span id="cb18-118"><a href="#cb18-118" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
+<span id="cb18-119"><a href="#cb18-119" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
+<span id="cb18-120"><a href="#cb18-120" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
+<span id="cb18-121"><a href="#cb18-121" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
+<span id="cb18-122"><a href="#cb18-122" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
+<span id="cb18-123"><a href="#cb18-123" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb18-124"><a href="#cb18-124" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-125"><a href="#cb18-125" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-126"><a href="#cb18-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-127"><a href="#cb18-127" aria-hidden="true" tabindex="-1"></a>draws.p1 <span class="ot">&lt;-</span> prior_1_m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">draws</span>(<span class="at">format =</span> <span class="st">"df"</span>)</span>
-<span id="cb18-128"><a href="#cb18-128" aria-hidden="true" tabindex="-1"></a>draws.p2 <span class="ot">&lt;-</span> prior_2_m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">draws</span>(<span class="at">format =</span> <span class="st">"df"</span>)</span>
-<span id="cb18-129"><a href="#cb18-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-130"><a href="#cb18-130" aria-hidden="true" tabindex="-1"></a>dr2 <span class="ot">&lt;-</span> draws.p2 <span class="sc">|&gt;</span> </span>
-<span id="cb18-131"><a href="#cb18-131" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(.iteration, <span class="at">alpha2 =</span> <span class="st">'a[1]'</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb18-132"><a href="#cb18-132" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">alpha2 =</span> <span class="fu">plogis</span>(alpha2))</span>
-<span id="cb18-133"><a href="#cb18-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-127"><a href="#cb18-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-128"><a href="#cb18-128" aria-hidden="true" tabindex="-1"></a>draws.p1 <span class="ot">&lt;-</span> prior_1_m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">draws</span>(<span class="at">format =</span> <span class="st">"df"</span>)</span>
+<span id="cb18-129"><a href="#cb18-129" aria-hidden="true" tabindex="-1"></a>draws.p2 <span class="ot">&lt;-</span> prior_2_m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">draws</span>(<span class="at">format =</span> <span class="st">"df"</span>)</span>
+<span id="cb18-130"><a href="#cb18-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-131"><a href="#cb18-131" aria-hidden="true" tabindex="-1"></a>dr2 <span class="ot">&lt;-</span> draws.p2 <span class="sc">|&gt;</span> </span>
+<span id="cb18-132"><a href="#cb18-132" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(.iteration, <span class="at">alpha2 =</span> <span class="st">'a[1]'</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb18-133"><a href="#cb18-133" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">alpha2 =</span> <span class="fu">plogis</span>(alpha2))</span>
 <span id="cb18-134"><a href="#cb18-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-135"><a href="#cb18-135" aria-hidden="true" tabindex="-1"></a>draws.p1 <span class="sc">|&gt;</span> </span>
-<span id="cb18-136"><a href="#cb18-136" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(.iteration, <span class="at">alpha =</span> <span class="st">'a[1]'</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb18-137"><a href="#cb18-137" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">alpha =</span> <span class="fu">plogis</span>(alpha)) <span class="sc">|&gt;</span> </span>
-<span id="cb18-138"><a href="#cb18-138" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(alpha)) <span class="sc">+</span> </span>
-<span id="cb18-139"><a href="#cb18-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">adjust =</span> <span class="fl">0.1</span>) <span class="sc">+</span> </span>
-<span id="cb18-140"><a href="#cb18-140" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">data =</span> dr2, </span>
-<span id="cb18-141"><a href="#cb18-141" aria-hidden="true" tabindex="-1"></a>               <span class="fu">aes</span>(alpha2), </span>
-<span id="cb18-142"><a href="#cb18-142" aria-hidden="true" tabindex="-1"></a>               <span class="at">color =</span> <span class="st">"blue"</span>, </span>
-<span id="cb18-143"><a href="#cb18-143" aria-hidden="true" tabindex="-1"></a>               <span class="at">adjust =</span> <span class="fl">0.1</span>) <span class="sc">+</span> </span>
-<span id="cb18-144"><a href="#cb18-144" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, </span>
-<span id="cb18-145"><a href="#cb18-145" aria-hidden="true" tabindex="-1"></a>           <span class="at">x =</span> <span class="fu">I</span>(<span class="fl">0.5</span>), </span>
-<span id="cb18-146"><a href="#cb18-146" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> <span class="fu">I</span>(<span class="fl">0.2</span>), </span>
-<span id="cb18-147"><a href="#cb18-147" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"a ~ normal(0, 1.5)"</span>, </span>
-<span id="cb18-148"><a href="#cb18-148" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> <span class="st">"blue"</span>) <span class="sc">+</span></span>
-<span id="cb18-149"><a href="#cb18-149" aria-hidden="true" tabindex="-1"></a>   <span class="fu">annotate</span>(<span class="st">"text"</span>, </span>
-<span id="cb18-150"><a href="#cb18-150" aria-hidden="true" tabindex="-1"></a>           <span class="at">x =</span> <span class="fu">I</span>(<span class="fl">0.15</span>), </span>
-<span id="cb18-151"><a href="#cb18-151" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> <span class="fu">I</span>(<span class="fl">0.4</span>), </span>
-<span id="cb18-152"><a href="#cb18-152" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"a ~ normal(0, 10)"</span>, </span>
-<span id="cb18-153"><a href="#cb18-153" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> <span class="st">"black"</span>)</span>
-<span id="cb18-154"><a href="#cb18-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-135"><a href="#cb18-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-136"><a href="#cb18-136" aria-hidden="true" tabindex="-1"></a>draws.p1 <span class="sc">|&gt;</span> </span>
+<span id="cb18-137"><a href="#cb18-137" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(.iteration, <span class="at">alpha =</span> <span class="st">'a[1]'</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb18-138"><a href="#cb18-138" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">alpha =</span> <span class="fu">plogis</span>(alpha)) <span class="sc">|&gt;</span> </span>
+<span id="cb18-139"><a href="#cb18-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(alpha)) <span class="sc">+</span> </span>
+<span id="cb18-140"><a href="#cb18-140" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">adjust =</span> <span class="fl">0.1</span>) <span class="sc">+</span> </span>
+<span id="cb18-141"><a href="#cb18-141" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">data =</span> dr2, </span>
+<span id="cb18-142"><a href="#cb18-142" aria-hidden="true" tabindex="-1"></a>               <span class="fu">aes</span>(alpha2), </span>
+<span id="cb18-143"><a href="#cb18-143" aria-hidden="true" tabindex="-1"></a>               <span class="at">color =</span> <span class="st">"blue"</span>, </span>
+<span id="cb18-144"><a href="#cb18-144" aria-hidden="true" tabindex="-1"></a>               <span class="at">adjust =</span> <span class="fl">0.1</span>) <span class="sc">+</span> </span>
+<span id="cb18-145"><a href="#cb18-145" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, </span>
+<span id="cb18-146"><a href="#cb18-146" aria-hidden="true" tabindex="-1"></a>           <span class="at">x =</span> <span class="fu">I</span>(<span class="fl">0.5</span>), </span>
+<span id="cb18-147"><a href="#cb18-147" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> <span class="fu">I</span>(<span class="fl">0.2</span>), </span>
+<span id="cb18-148"><a href="#cb18-148" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"a ~ normal(0, 1.5)"</span>, </span>
+<span id="cb18-149"><a href="#cb18-149" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> <span class="st">"blue"</span>) <span class="sc">+</span></span>
+<span id="cb18-150"><a href="#cb18-150" aria-hidden="true" tabindex="-1"></a>   <span class="fu">annotate</span>(<span class="st">"text"</span>, </span>
+<span id="cb18-151"><a href="#cb18-151" aria-hidden="true" tabindex="-1"></a>           <span class="at">x =</span> <span class="fu">I</span>(<span class="fl">0.15</span>), </span>
+<span id="cb18-152"><a href="#cb18-152" aria-hidden="true" tabindex="-1"></a>           <span class="at">y =</span> <span class="fu">I</span>(<span class="fl">0.4</span>), </span>
+<span id="cb18-153"><a href="#cb18-153" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"a ~ normal(0, 10)"</span>, </span>
+<span id="cb18-154"><a href="#cb18-154" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> <span class="st">"black"</span>)</span>
 <span id="cb18-155"><a href="#cb18-155" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-156"><a href="#cb18-156" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-157"><a href="#cb18-157" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb18-158"><a href="#cb18-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-157"><a href="#cb18-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-158"><a href="#cb18-158" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb18-159"><a href="#cb18-159" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-160"><a href="#cb18-160" aria-hidden="true" tabindex="-1"></a>To compare models using the <span class="in">`log_lik`</span> we can use the <span class="in">`loo`</span> package. Let's fit model 11.5 first, and the compare to model 11.4 with the suggested priors.</span>
-<span id="cb18-161"><a href="#cb18-161" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-162"><a href="#cb18-162" aria-hidden="true" tabindex="-1"></a>Model 11.5 uses a slightly different setup, we need another set of index variables.</span>
-<span id="cb18-163"><a href="#cb18-163" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-166"><a href="#cb18-166" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb18-167"><a href="#cb18-167" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb18-168"><a href="#cb18-168" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
-<span id="cb18-169"><a href="#cb18-169" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb18-170"><a href="#cb18-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-160"><a href="#cb18-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-161"><a href="#cb18-161" aria-hidden="true" tabindex="-1"></a>To compare models using the <span class="in">`log_lik`</span> we can use the <span class="in">`loo`</span> package. Let's fit model 11.5 first, and the compare to model 11.4 with the suggested priors.</span>
+<span id="cb18-162"><a href="#cb18-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-163"><a href="#cb18-163" aria-hidden="true" tabindex="-1"></a>Model 11.5 uses a slightly different setup, we need another set of index variables.</span>
+<span id="cb18-164"><a href="#cb18-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-167"><a href="#cb18-167" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb18-168"><a href="#cb18-168" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb18-169"><a href="#cb18-169" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb18-170"><a href="#cb18-170" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
 <span id="cb18-171"><a href="#cb18-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-172"><a href="#cb18-172" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>side <span class="ot">&lt;-</span> d<span class="sc">$</span>prosoc_left <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb18-173"><a href="#cb18-173" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>cond <span class="ot">&lt;-</span> d<span class="sc">$</span>condition <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb18-174"><a href="#cb18-174" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-175"><a href="#cb18-175" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>prior_only <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb18-176"><a href="#cb18-176" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-177"><a href="#cb18-177" aria-hidden="true" tabindex="-1"></a><span class="co"># Adding n levels on side and cond</span></span>
-<span id="cb18-178"><a href="#cb18-178" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>N_cond <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(dl<span class="sc">$</span>cond))</span>
-<span id="cb18-179"><a href="#cb18-179" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>N_side <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(dl<span class="sc">$</span>side))</span>
-<span id="cb18-180"><a href="#cb18-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-172"><a href="#cb18-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-173"><a href="#cb18-173" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>side <span class="ot">&lt;-</span> d<span class="sc">$</span>prosoc_left <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb18-174"><a href="#cb18-174" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>cond <span class="ot">&lt;-</span> d<span class="sc">$</span>condition <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb18-175"><a href="#cb18-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-176"><a href="#cb18-176" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>prior_only <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb18-177"><a href="#cb18-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-178"><a href="#cb18-178" aria-hidden="true" tabindex="-1"></a><span class="co"># Adding n levels on side and cond</span></span>
+<span id="cb18-179"><a href="#cb18-179" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>N_cond <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(dl<span class="sc">$</span>cond))</span>
+<span id="cb18-180"><a href="#cb18-180" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>N_side <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(dl<span class="sc">$</span>side))</span>
 <span id="cb18-181"><a href="#cb18-181" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-182"><a href="#cb18-182" aria-hidden="true" tabindex="-1"></a><span class="co"># Set the priors</span></span>
-<span id="cb18-183"><a href="#cb18-183" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>a_sd <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
-<span id="cb18-184"><a href="#cb18-184" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>b_sd <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
-<span id="cb18-185"><a href="#cb18-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-182"><a href="#cb18-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-183"><a href="#cb18-183" aria-hidden="true" tabindex="-1"></a><span class="co"># Set the priors</span></span>
+<span id="cb18-184"><a href="#cb18-184" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>a_sd <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
+<span id="cb18-185"><a href="#cb18-185" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>b_sd <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
 <span id="cb18-186"><a href="#cb18-186" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-187"><a href="#cb18-187" aria-hidden="true" tabindex="-1"></a>m11<span class="fl">.5</span> <span class="ot">&lt;-</span> <span class="fu">cmdstan_model</span>(<span class="at">stan_file =</span> <span class="st">"models/m11-5.stan"</span>, </span>
-<span id="cb18-188"><a href="#cb18-188" aria-hidden="true" tabindex="-1"></a>                      <span class="at">exe_file =</span> <span class="st">"models/m11-5.exe"</span>)</span>
-<span id="cb18-189"><a href="#cb18-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-187"><a href="#cb18-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-188"><a href="#cb18-188" aria-hidden="true" tabindex="-1"></a>m11<span class="fl">.5</span> <span class="ot">&lt;-</span> <span class="fu">cmdstan_model</span>(<span class="at">stan_file =</span> <span class="st">"models/m11-5.stan"</span>, </span>
+<span id="cb18-189"><a href="#cb18-189" aria-hidden="true" tabindex="-1"></a>                      <span class="at">exe_file =</span> <span class="st">"models/m11-5.exe"</span>)</span>
 <span id="cb18-190"><a href="#cb18-190" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-191"><a href="#cb18-191" aria-hidden="true" tabindex="-1"></a>fit11<span class="fl">.4</span> <span class="ot">&lt;-</span> m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">sample</span>(</span>
-<span id="cb18-192"><a href="#cb18-192" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
-<span id="cb18-193"><a href="#cb18-193" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
-<span id="cb18-194"><a href="#cb18-194" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
-<span id="cb18-195"><a href="#cb18-195" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
-<span id="cb18-196"><a href="#cb18-196" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
-<span id="cb18-197"><a href="#cb18-197" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb18-198"><a href="#cb18-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-191"><a href="#cb18-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-192"><a href="#cb18-192" aria-hidden="true" tabindex="-1"></a>fit11<span class="fl">.4</span> <span class="ot">&lt;-</span> m11<span class="fl">.4</span><span class="sc">$</span><span class="fu">sample</span>(</span>
+<span id="cb18-193"><a href="#cb18-193" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
+<span id="cb18-194"><a href="#cb18-194" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
+<span id="cb18-195"><a href="#cb18-195" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
+<span id="cb18-196"><a href="#cb18-196" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
+<span id="cb18-197"><a href="#cb18-197" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
+<span id="cb18-198"><a href="#cb18-198" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb18-199"><a href="#cb18-199" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-200"><a href="#cb18-200" aria-hidden="true" tabindex="-1"></a>fit11<span class="fl">.5</span> <span class="ot">&lt;-</span> m11<span class="fl">.5</span><span class="sc">$</span><span class="fu">sample</span>(</span>
-<span id="cb18-201"><a href="#cb18-201" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
-<span id="cb18-202"><a href="#cb18-202" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
-<span id="cb18-203"><a href="#cb18-203" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
-<span id="cb18-204"><a href="#cb18-204" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
-<span id="cb18-205"><a href="#cb18-205" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
-<span id="cb18-206"><a href="#cb18-206" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb18-207"><a href="#cb18-207" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-208"><a href="#cb18-208" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb18-209"><a href="#cb18-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-200"><a href="#cb18-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-201"><a href="#cb18-201" aria-hidden="true" tabindex="-1"></a>fit11<span class="fl">.5</span> <span class="ot">&lt;-</span> m11<span class="fl">.5</span><span class="sc">$</span><span class="fu">sample</span>(</span>
+<span id="cb18-202"><a href="#cb18-202" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> dl,                 <span class="co"># The list of variables</span></span>
+<span id="cb18-203"><a href="#cb18-203" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_sampling =</span> <span class="dv">2000</span>,      <span class="co"># Number of iterations for sampling</span></span>
+<span id="cb18-204"><a href="#cb18-204" aria-hidden="true" tabindex="-1"></a>        <span class="at">iter_warmup =</span> <span class="dv">1000</span>,        <span class="co"># Number of warm-up iterations</span></span>
+<span id="cb18-205"><a href="#cb18-205" aria-hidden="true" tabindex="-1"></a>        <span class="at">chains =</span> <span class="dv">1</span>,                <span class="co"># Number of Markov chains</span></span>
+<span id="cb18-206"><a href="#cb18-206" aria-hidden="true" tabindex="-1"></a>        <span class="at">refresh =</span> <span class="dv">1000</span>             <span class="co"># Number of iterations before each print</span></span>
+<span id="cb18-207"><a href="#cb18-207" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-208"><a href="#cb18-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-209"><a href="#cb18-209" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb18-210"><a href="#cb18-210" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-213"><a href="#cb18-213" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb18-214"><a href="#cb18-214" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
-<span id="cb18-215"><a href="#cb18-215" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb18-216"><a href="#cb18-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-211"><a href="#cb18-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-214"><a href="#cb18-214" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb18-215"><a href="#cb18-215" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb18-216"><a href="#cb18-216" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
 <span id="cb18-217"><a href="#cb18-217" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-218"><a href="#cb18-218" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(loo)</span>
-<span id="cb18-219"><a href="#cb18-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-218"><a href="#cb18-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-219"><a href="#cb18-219" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(loo)</span>
 <span id="cb18-220"><a href="#cb18-220" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-221"><a href="#cb18-221" aria-hidden="true" tabindex="-1"></a>llm11<span class="fl">.4</span> <span class="ot">&lt;-</span> fit11<span class="fl">.4</span><span class="sc">$</span><span class="fu">draws</span>(<span class="st">"log_lik"</span>, <span class="at">format =</span> <span class="st">"matrix"</span>)</span>
-<span id="cb18-222"><a href="#cb18-222" aria-hidden="true" tabindex="-1"></a>llm11<span class="fl">.5</span> <span class="ot">&lt;-</span> fit11<span class="fl">.5</span><span class="sc">$</span><span class="fu">draws</span>(<span class="st">"log_lik"</span>, <span class="at">format =</span> <span class="st">"matrix"</span>)</span>
-<span id="cb18-223"><a href="#cb18-223" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-224"><a href="#cb18-224" aria-hidden="true" tabindex="-1"></a><span class="fu">waic</span>(llm11<span class="fl">.4</span>)</span>
-<span id="cb18-225"><a href="#cb18-225" aria-hidden="true" tabindex="-1"></a><span class="fu">waic</span>(llm11<span class="fl">.5</span>)</span>
-<span id="cb18-226"><a href="#cb18-226" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-227"><a href="#cb18-227" aria-hidden="true" tabindex="-1"></a>loo<span class="sc">::</span><span class="fu">loo_compare</span>(<span class="fu">waic</span>(llm11<span class="fl">.4</span>), <span class="fu">waic</span>(llm11<span class="fl">.5</span>))</span>
-<span id="cb18-228"><a href="#cb18-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-221"><a href="#cb18-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-222"><a href="#cb18-222" aria-hidden="true" tabindex="-1"></a>llm11<span class="fl">.4</span> <span class="ot">&lt;-</span> fit11<span class="fl">.4</span><span class="sc">$</span><span class="fu">draws</span>(<span class="st">"log_lik"</span>, <span class="at">format =</span> <span class="st">"matrix"</span>)</span>
+<span id="cb18-223"><a href="#cb18-223" aria-hidden="true" tabindex="-1"></a>llm11<span class="fl">.5</span> <span class="ot">&lt;-</span> fit11<span class="fl">.5</span><span class="sc">$</span><span class="fu">draws</span>(<span class="st">"log_lik"</span>, <span class="at">format =</span> <span class="st">"matrix"</span>)</span>
+<span id="cb18-224"><a href="#cb18-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-225"><a href="#cb18-225" aria-hidden="true" tabindex="-1"></a><span class="fu">waic</span>(llm11<span class="fl">.4</span>)</span>
+<span id="cb18-226"><a href="#cb18-226" aria-hidden="true" tabindex="-1"></a><span class="fu">waic</span>(llm11<span class="fl">.5</span>)</span>
+<span id="cb18-227"><a href="#cb18-227" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-228"><a href="#cb18-228" aria-hidden="true" tabindex="-1"></a>loo<span class="sc">::</span><span class="fu">loo_compare</span>(<span class="fu">waic</span>(llm11<span class="fl">.4</span>), <span class="fu">waic</span>(llm11<span class="fl">.5</span>))</span>
 <span id="cb18-229"><a href="#cb18-229" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-230"><a href="#cb18-230" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-231"><a href="#cb18-231" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb18-232"><a href="#cb18-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-231"><a href="#cb18-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-232"><a href="#cb18-232" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb18-233"><a href="#cb18-233" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-234"><a href="#cb18-234" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-235"><a href="#cb18-235" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
-<span id="cb18-236"><a href="#cb18-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-235"><a href="#cb18-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-236"><a href="#cb18-236" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
 <span id="cb18-237"><a href="#cb18-237" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-238"><a href="#cb18-238" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-239"><a href="#cb18-239" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-240"><a href="#cb18-240" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-241"><a href="#cb18-241" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-242"><a href="#cb18-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-243"><a href="#cb18-243" aria-hidden="true" tabindex="-1"></a></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
